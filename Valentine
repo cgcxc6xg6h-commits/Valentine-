@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Valentine Card</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Playfair Display', serif;
+  background: radial-gradient(circle at top, #ffb6c1, #ff69b4);
+  overflow-x: hidden;
+  color: #5a1a2c;
+}
+
+/* Falling hearts */
+.heart {
+  position: fixed;
+  top: -10px;
+  font-size: 20px;
+  animation: fall linear infinite;
+  color: rgba(255,255,255,0.8);
+}
+@keyframes fall {
+  to { transform: translateY(110vh); }
+}
+
+/* Container */
+.card {
+  max-width: 900px;
+  margin: 60px auto;
+  background: #fffafc;
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+/* Envelope */
+.envelope {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  background: #f8c1d9;
+  border-radius: 10px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.flap {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #f3a6c9;
+  clip-path: polygon(0 0, 50% 60%, 100% 0);
+  transform-origin: top;
+  transition: transform 1s;
+}
+.envelope.open .flap {
+  transform: rotateX(180deg);
+}
+.message {
+  opacity: 0;
+  transition: opacity 1s;
+  text-align: center;
+  font-family: 'Great Vibes', cursive;
+  font-size: 38px;
+  padding-top: 50px;
+}
+.envelope.open .message {
+  opacity: 1;
+}
+
+/* Inputs */
+textarea {
+  width: 100%;
+  height: 80px;
+  margin-top: 20px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  padding: 10px;
+}
+
+/* Gallery */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+.gallery img {
+  width: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+/* Countdown */
+.countdown {
+  text-align: center;
+  font-size: 22px;
+  margin-top: 20px;
+}
+
+/* Wax seals */
+.seals span {
+  font-size: 30px;
+  cursor: pointer;
+  margin-right: 10px;
+}
+.selected {
+  transform: scale(1.3);
+}
+
+/* Floral borders */
+.border-rose { border: 10px solid #e75480; }
+.border-lily { border: 10px solid #fff0f5; }
+.border-vine { border: 10px solid #7c9a6d; }
+</style>
+</head>
+
+<body>
+
+<div class="card border-rose" id="card">
+  <h2>💝 Your Valentine</h2>
+
+  <div class="envelope" id="envelope">
+    <div class="flap"></div>
+    <div class="message" id="displayMessage">Your love note appears here 💕</div>
+  </div>
+
+  <textarea placeholder="Type your Valentine’s message…" id="messageInput"></textarea>
+
+  <h3>Wax Seal</h3>
+  <div class="seals">
+    <span onclick="selectSeal(this)">🕯️</span>
+    <span onclick="selectSeal(this)">❤️</span>
+    <span onclick="selectSeal(this)">🌹</span>
+  </div>
+
+  <h3>Upload Photos</h3>
+  <input type="file" multiple accept="image/*" id="photoInput">
+  <div class="gallery" id="gallery"></div>
+
+  <h3>Floral Border</h3>
+  <button onclick="setBorder('border-rose')">Rose</button>
+  <button onclick="setBorder('border-lily')">Lily</button>
+  <button onclick="setBorder('border-vine')">Vine</button>
+
+  <div class="countdown" id="countdown"></div>
+</div>
+
+<script>
+/* Hearts */
+for (let i = 0; i < 30; i++) {
+  const heart = document.createElement('div');
+  heart.className = 'heart';
+  heart.innerHTML = '❤';
+  heart.style.left = Math.random() * 100 + 'vw';
+  heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+  document.body.appendChild(heart);
+}
+
+/* Envelope */
+const envelope = document.getElementById('envelope');
+const input = document.getElementById('messageInput');
+const display = document.getElementById('displayMessage');
+
+envelope.onclick = () => {
+  envelope.classList.toggle('open');
+};
+
+input.oninput = () => {
+  display.textContent = input.value || "Your love note appears here 💕";
+};
+
+/* Gallery */
+document.getElementById('photoInput').onchange = e => {
+  const gallery = document.getElementById('gallery');
+  gallery.innerHTML = '';
+  [...e.target.files].forEach(file => {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(file);
+    gallery.appendChild(img);
+  });
+};
+
+/* Wax seals */
+function selectSeal(el) {
+  document.querySelectorAll('.seals span').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+/* Borders */
+function setBorder(border) {
+  const card = document.getElementById('card');
+  card.className = 'card ' + border;
+}
+
+/* Countdown */
+const target = new Date('February 14, 2026 00:00:00').getTime();
+setInterval(() => {
+  const now = Date.now();
+  const diff = target - now;
+  const days = Math.floor(diff / (1000*60*60*24));
+  document.getElementById('countdown').textContent =
+    days >= 0 ? `⏳ ${days} days until Valentine’s Day` : `💘 It’s Valentine’s Day!`;
+}, 1000);
+</script>
+
+</body>
+</html>
